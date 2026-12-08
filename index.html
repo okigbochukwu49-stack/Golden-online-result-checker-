@@ -170,7 +170,7 @@
 </div>
 
 <script>
-const ADMIN_PIN = "0000";
+const ADMIN_PIN = "4321";
 const CLASS_ORDER = { "Creche": 1, "KG One": 2, "KG Two": 3, "KG Three": 4, "Basic One": 5, "Basic Two": 6, "Basic Three": 7, "Basic Four": 8, "Basic Five": 9 };
 let currentPupilId = "";
 let isAdminMode = false;
@@ -455,7 +455,7 @@ function checkResult(){
   let id=document.getElementById("pupilId").value.trim().toUpperCase();
   let pin=document.getElementById("pin").value.trim();
   let error=document.getElementById("error");
-  if(id==="ADMIN" && pin==="0000"){ isAdminMode = true; openAdmin(); return; }
+  if(id==="ADMIN" && pin==="4321"){ isAdminMode = true; openAdmin(); return; }
   isAdminMode = false;
   if(!pupilsDB[id]){ error.textContent="Pupil ID not found. Check ID and try again."; return; }
   if(pupilsDB[id].pin !== pin){ error.textContent="Wrong PIN. Ask school for correct PIN."; return; }

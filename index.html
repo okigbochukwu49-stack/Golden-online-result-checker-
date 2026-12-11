@@ -82,7 +82,6 @@
   <main class="box">
     <section id="loginBox" class="login">
       <h2>Check Your Child's Result</h2>
-      <!--<p>Enter Pupil ID and PIN given by the school.<br><small>Admin: Type ID = ADMIN , PIN = 4321</small></p>-->
       <input type="text" id="pupilId" placeholder="PUPIL ID e.g. GNP/005">
       <input type="password" id="pin" placeholder="PIN">
       <button onclick="checkResult()">VIEW RESULT ➜</button>
@@ -98,7 +97,6 @@
     <section id="adminLoginBox" class="login" style="display:none;">
       <h2>🔐 Admin Login</h2>
 <p>Enter Admin PIN to see all pupils.</p>
-<!-- Admin PIN is 4321 - hidden for admin only -->
       <input type="password" id="adminPin" placeholder="ADMIN PIN - type" inputmode="numeric">
       <button onclick="checkAdmin()">LOGIN AS ADMIN</button>
       <p id="adminError" style="color:red;font-size:13px;margin-top:10px;"></p>
@@ -129,13 +127,14 @@
           <p id="rInfo"></p>
           <div class="parent-pos">Position: <span id="parentPosText">Not set yet</span></div>
           <div class="position-box" id="teacherBox">
-            <label>✏️ TEACHER ONLY - Type Position Here & Save:</label>
+            <label>✏️ TEACHER ONLY - Position is set inside code. This box is for quick view only:</label>
             <div class="position-row">
-              <input type="text" id="posInput" placeholder="e.g. 1st out of 12">
+              <input type="text" id="posInput" placeholder="e.g. 1st out of 12" readonly>
               <button class="savePosBtn" onclick="savePosition()">💾 SAVE</button>
             </div>
             <p class="savedPos" id="savedPosText">No position saved yet.</p>
             <p id="saveMsg" style="font-size:12px;color:green;"></p>
+            <p style="font-size:11px;color:#666;margin-top:6px;">To change position for all phones, edit <b>position:"..."</b> inside the code for this pupil.</p>
           </div>
         </div>
       </article>
@@ -176,144 +175,150 @@ const CLASS_ORDER = { "Creche": 1, "KG One": 2, "KG Two": 3, "KG Three": 4, "Bas
 let currentPupilId = "";
 let isAdminMode = false;
 
+// ============================================
+// HOW TO SET POSITION:
+// Just edit position:"..." for each pupil below.
+// Example: position:"1st out of 12"
+// Leave as position:"" if not set yet - parents will see "Not set yet"
+// ============================================
 const pupilsDB = {
-  "GNP/005": { pin:"5555", name:"Joshua Matthew", class:"Creche", scores:{
+  "GNP/005": { pin:"5555", name:"Joshua Matthew", class:"Creche", position:"6th", scores:{
     "English Studies": [13,15,36], "Mathematics": [10,15,38], "Reading": [12,13,35], "Handwriting": [10,13,30],
     "Social Studies": [20,10,30], "Christian Religious Studies": [20,18,32], "PHE": [16,18,33], "Basic Science": [10,12,30],
     "Information": [11,13,30], "Creative Art": [10,13,32], "Self Expression": [10,12,30], "Poem/Rhymes": [12,14,30], "Speech": [10,10,35]
   }},
-  "GNP/006": { pin:"6666", name:"Munachi Ejike", class:"KG One", scores:{
+  "GNP/006": { pin:"6666", name:"Munachi Ejike", class:"KG One", position:"5th", scores:{
     "English Studies": [20,19,43], "Mathematics": [17,18,40], "Reading": [14,16,35], "Handwriting": [14,16,48],
     "Social Studies": [20,20,55], "Christian Religious Studies": [13,20,48], "PHE": [20,20,55], "Basic Science": [13,15,54],
     "Information": [10,12,60], "Creative Art": [14,16,40], "Self Expression": [13,13,62], "Poem/Rhymes": [14,16,45], "Speech": [12,13,30]
   }},
-  "GNP/010": { pin:"1010", name:"Nathan Okiokio", class:"KG Two", scores:{
+  "GNP/010": { pin:"1010", name:"Nathan Okiokio", class:"KG Two", position:"2nd", scores:{
     "English Studies": [20,20,60], "Mathematics": [20,20,60], "Reading": [18,20,30], "Handwriting": [18,17,51],
     "Social Studies": [20,18,51], "Christian Religious Studies": [20,20,43], "PHE": [20,20,60], "Basic Science": [20,20,50],
     "Information": [20,20,50], "Creative Art": [16,18,50], "Self Expression": [18,20,60], "Poem/Rhymes": [16,18,55], "Speech": [18,20,50]
   }},
-  "GNP/011": { pin:"1111", name:"Perla Bricibe", class:"KG Two", scores:{
+  "GNP/011": { pin:"1111", name:"Perla Bricibe", class:"KG Two", position:"4th", scores:{
     "English Studies": [18,18,50], "Mathematics": [18,20,55], "Reading": [12,13,30], "Handwriting": [17,16,40],
     "Social Studies": [20,16,43], "Christian Religious Studies": [16,16,51], "PHE": [20,17,60], "Basic Science": [20,14,40],
     "Information": [16,20,30], "Creative Art": [14,16,45], "Self Expression": [16,14,43], "Poem/Rhymes": [19,19,57], "Speech": [18,18,56]
   }},
-  "GNP/012": { pin:"1212", name:"Excel Danty", class:"KG Two", scores:{
+  "GNP/012": { pin:"1212", name:"Excel Danty", class:"KG Two", position:"5th", scores:{
     "English Studies": [17,18,41], "Mathematics": [20,20,50], "Reading": [12,13,30], "Handwriting": [18,18,51],
     "Social Studies": [16,16,43], "Christian Religious Studies": [20,12,51], "PHE": [17,20,60], "Basic Science": [17,14,40],
     "Information": [10,20,40], "Creative Art": [14,16,45], "Self Expression": [14,16,60], "Poem/Rhymes": [15,16,30], "Speech": [12,13,45]
   }},
-  "GNP/013": { pin:"1313", name:"Faith Matthew", class:"KG Two", scores:{
+  "GNP/013": { pin:"1313", name:"Faith Matthew", class:"KG Two", position:"1st", scores:{
     "English Studies": [19,19,58], "Mathematics": [20,20,60], "Reading": [18,20,60], "Handwriting": [18,17,52],
     "Social Studies": [20,20,60], "Christian Religious Studies": [20,20,60], "PHE": [20,16,60], "Basic Science": [17,17,50],
     "Information": [20,20,50], "Creative Art": [16,18,50], "Self Expression": [18,20,60], "Poem/Rhymes": [16,18,55], "Speech": [18,20,50]
   }},
-  "GNP/014": { pin:"1414", name:"Miracle Courage", class:"KG Two", scores:{
+  "GNP/014": { pin:"1414", name:"Miracle Courage", class:"KG Two", position:"3rd", scores:{
     "English Studies": [18,18,60], "Mathematics": [20,19,60], "Reading": [15,18,30], "Handwriting": [17,18,49],
     "Social Studies": [20,20,43], "Christian Religious Studies": [20,20,51], "PHE": [20,20,55], "Basic Science": [20,20,40],
     "Information": [13,20,30], "Creative Art": [14,16,46], "Self Expression": [16,18,60], "Poem/Rhymes": [16,14,55], "Speech": [16,18,45]
   }},
-  "GNP/007": { pin:"7777", name:"Stephanie Ighowho", class:"KG Three", scores:{
+  "GNP/007": { pin:"7777", name:"Stephanie Ighowho", class:"KG Three", position:"3rd", scores:{
     "English Studies": [20,18,52], "Mathematics": [19,20,58], "Reading": [14,16,30], "Handwriting": [16,17,50],
     "Social Studies": [16,20,60], "Christian Religious Studies": [15,16,43], "PHE": [16,20,53], "Basic Science": [10,16,34],
     "Information": [20,18,48], "Creative Art": [16,18,50], "Self Expression": [16,18,34], "Poem/Rhymes": [14,16,34], "Speech": [16,18,50]
   }},
-  "GNP/008": { pin:"8888", name:"Isabella Oghenerukevwe", class:"KG Three", scores:{
+  "GNP/008": { pin:"8888", name:"Isabella Oghenerukevwe", class:"KG Three", position:"1st", scores:{
     "English Studies": [20,20,55], "Mathematics": [20,20,59], "Reading": [18,20,60], "Handwriting": [16,18,53],
     "Social Studies": [20,20,51], "Christian Religious Studies": [16,20,51], "PHE": [20,20,60], "Basic Science": [12,16,48],
     "Information": [20,18,42], "Creative Art": [16,18,50], "Self Expression": [18,20,51], "Poem/Rhymes": [16,18,55], "Speech": [18,20,50]
   }},
-  "GNP/009": { pin:"9999", name:"Eromosele Courage", class:"KG Three", scores:{
+  "GNP/009": { pin:"9999", name:"Eromosele Courage", class:"KG Three", position:"2nd", scores:{
     "English Studies": [19,20,58], "Mathematics": [19,20,60], "Reading": [16,18,45], "Handwriting": [17,18,53],
     "Social Studies": [20,15,51], "Christian Religious Studies": [16,20,45], "PHE": [20,15,60], "Basic Science": [13,16,34],
     "Information": [20,18,36], "Creative Art": [16,18,50], "Self Expression": [18,20,34], "Poem/Rhymes": [16,18,60], "Speech": [18,20,50]
   }},
-  "GNP/015": { pin:"1515", name:"Rex Oguike", class:"Basic One", scores:{
+  "GNP/015": { pin:"1515", name:"Rex Oguike", class:"Basic One", position:"", scores:{
     "English Studies": [18,18,55], "Mathematics": [18,17,55], "Literature": [17,18,54], "History": [17,17,53],
     "Handwriting": [17,18,54], "Security Education": [17,17,53], "Social Studies": [17,17,53], "Christian Religious Studies": [18,18,55],
     "Civic Education": [17,18,54], "Physical/Health Education": [17,18,54], "Basic Science": [17,18,54], "Basic Technology": [17,17,53],
     "Information Technology": [17,17,52], "Verbal Reasoning": [17,17,53], "Quantitative Reasoning": [18,17,54], "Creative Art": [18,17,54], "Speech": [17,18,54]
   }},
-  "GNP/016": { pin:"1616", name:"Amanda Danty", class:"Basic One", scores:{
+  "GNP/016": { pin:"1616", name:"Amanda Danty", class:"Basic One", position:"", scores:{
     "English Studies": [17,18,54], "Mathematics": [17,17,53], "Literature": [16,17,52], "History": [17,16,51],
     "Handwriting": [16,17,51], "Security Education": [17,16,51], "Social Studies": [17,16,51], "Christian Religious Studies": [17,17,52],
     "Civic Education": [16,17,51], "Physical/Health Education": [16,17,51], "Basic Science": [16,17,52], "Basic Technology": [16,17,51],
     "Information Technology": [16,17,51], "Verbal Reasoning": [16,17,51], "Quantitative Reasoning": [17,16,52], "Creative Art": [17,17,52], "Speech": [16,17,51]
   }},
-  "GNP/017": { pin:"1717", name:"Princess Matthew", class:"Basic One", scores:{
+  "GNP/017": { pin:"1717", name:"Princess Matthew", class:"Basic One", position:"", scores:{
     "English Studies": [17,16,52], "Mathematics": [16,17,52], "Literature": [16,16,51], "History": [16,16,50],
     "Handwriting": [16,16,51], "Security Education": [16,16,50], "Social Studies": [16,16,50], "Christian Religious Studies": [17,16,51],
     "Civic Education": [16,16,50], "Physical/Health Education": [16,16,50], "Basic Science": [16,16,51], "Basic Technology": [16,16,50],
     "Information Technology": [16,16,50], "Verbal Reasoning": [15,16,50], "Quantitative Reasoning": [16,16,50], "Creative Art": [16,17,51], "Speech": [16,16,50]
   }},
-  "GNP/018": { pin:"1818", name:"Danielle Eromosele", class:"Basic One", scores:{
+  "GNP/018": { pin:"1818", name:"Danielle Eromosele", class:"Basic One", position:"", scores:{
     "English Studies": [16,17,51], "Mathematics": [17,16,51], "Literature": [15,16,50], "History": [16,15,49],
     "Handwriting": [15,16,49], "Security Education": [16,15,49], "Social Studies": [16,15,49], "Christian Religious Studies": [16,17,50],
     "Civic Education": [15,16,49], "Physical/Health Education": [15,16,49], "Basic Science": [15,16,50], "Basic Technology": [15,16,49],
     "Information Technology": [15,16,49], "Verbal Reasoning": [15,15,48], "Quantitative Reasoning": [16,15,49], "Creative Art": [16,16,50], "Speech": [15,16,49]
   }},
-  "GNP/019": { pin:"1919", name:"Flourish Akoko", class:"Basic One", scores:{
+  "GNP/019": { pin:"1919", name:"Flourish Akoko", class:"Basic One", position:"", scores:{
     "English Studies": [16,16,50], "Mathematics": [16,15,50], "Literature": [15,15,49], "History": [15,16,49],
     "Handwriting": [15,16,49], "Security Education": [15,15,48], "Social Studies": [15,16,49], "Christian Religious Studies": [16,16,50],
     "Civic Education": [15,15,48], "Physical/Health Education": [15,15,48], "Basic Science": [15,15,49], "Basic Technology": [15,15,48],
     "Information Technology": [15,15,48], "Verbal Reasoning": [14,15,47], "Quantitative Reasoning": [15,15,48], "Creative Art": [15,16,49], "Speech": [15,15,48]
   }},
-  "GNP/020": { pin:"2020", name:"Cherish Akoko", class:"Basic One", scores:{
+  "GNP/020": { pin:"2020", name:"Cherish Akoko", class:"Basic One", position:"", scores:{
     "English Studies": [17,17,52], "Mathematics": [16,17,51], "Literature": [16,16,50], "History": [16,17,50],
     "Handwriting": [16,16,50], "Security Education": [16,16,50], "Social Studies": [16,17,50], "Christian Religious Studies": [17,16,51],
     "Civic Education": [16,16,50], "Physical/Health Education": [16,16,50], "Basic Science": [16,16,50], "Basic Technology": [16,16,50],
     "Information Technology": [16,16,50], "Verbal Reasoning": [16,16,50], "Quantitative Reasoning": [16,17,51], "Creative Art": [16,17,51], "Speech": [16,16,50]
   }},
-  "GNP/021": { pin:"2121", name:"Delight", class:"Basic Two", scores:{
+  "GNP/021": { pin:"2121", name:"Delight", class:"Basic Two", position:"", scores:{
     "English Studies": [18,19,56], "Mathematics": [19,18,56], "Literature": [18,18,55], "History": [18,17,54],
     "Handwriting": [18,18,55], "Security Education": [18,18,55], "Social Studies": [18,17,54], "Christian Religious Studies": [19,18,56],
     "Civic Education": [18,18,55], "Physical/Health Education": [18,17,54], "Basic Science": [18,18,55], "Basic Technology": [18,18,55],
     "Information Technology": [18,18,55], "Verbal Reasoning": [17,18,54], "Quantitative Reasoning": [18,17,54], "Creative Art": [18,18,55], "Speech": [18,18,55]
   }},
-  "GNP/022": { pin:"2222", name:"Emmanuelle Ile", class:"Basic Two", scores:{
+  "GNP/022": { pin:"2222", name:"Emmanuelle Ile", class:"Basic Two", position:"", scores:{
     "English Studies": [17,17,53], "Mathematics": [17,18,53], "Literature": [16,17,52], "History": [17,16,51],
     "Handwriting": [17,16,51], "Security Education": [17,17,52], "Social Studies": [17,16,51], "Christian Religious Studies": [17,17,52],
     "Civic Education": [17,17,52], "Physical/Health Education": [17,17,52], "Basic Science": [16,17,52], "Basic Technology": [16,17,51],
     "Information Technology": [16,17,51], "Verbal Reasoning": [16,17,51], "Quantitative Reasoning": [17,16,51], "Creative Art": [17,16,51], "Speech": [16,17,51]
   }},
-  "GNP/023": { pin:"2323", name:"Treasure Okigbo", class:"Basic Two", scores:{
+  "GNP/023": { pin:"2323", name:"Treasure Okigbo", class:"Basic Two", position:"1st", scores:{
     "English Studies": [16,16,51], "Mathematics": [16,17,51], "Literature": [15,16,50], "History": [16,16,50],
     "Handwriting": [15,16,49], "Security Education": [16,16,50], "Social Studies": [16,16,50], "Christian Religious Studies": [16,16,50],
     "Civic Education": [16,16,50], "Physical/Health Education": [16,16,50], "Basic Science": [15,16,50], "Basic Technology": [15,16,49],
     "Information Technology": [15,16,49], "Verbal Reasoning": [15,16,49], "Quantitative Reasoning": [16,15,49], "Creative Art": [16,15,49], "Speech": [15,16,49]
   }},
-  "GNP/024": { pin:"2424", name:"Nathaniel Eromosele", class:"Basic Three", scores:{
+  "GNP/024": { pin:"2424", name:"Nathaniel Eromosele", class:"Basic Three", position:"", scores:{
     "English Studies": [18,19,57], "Mathematics": [19,18,56], "Literature": [18,19,56], "History": [18,18,55],
     "Handwriting": [18,19,56], "Security Education": [18,19,56], "Social Studies": [18,18,55], "Christian Religious Studies": [19,19,57],
     "Civic Education": [18,19,56], "Physical/Health Education": [18,18,55], "Basic Science": [18,19,56], "Basic Technology": [18,19,56],
     "Information Technology": [18,19,56], "Verbal Reasoning": [18,18,55], "Quantitative Reasoning": [19,18,56], "Creative Art": [18,19,56], "Speech": [18,19,56]
   }},
-  "GNP/025": { pin:"2525", name:"Precious Ogodo", class:"Basic Three", scores:{
+  "GNP/025": { pin:"2525", name:"Precious Ogodo", class:"Basic Three", position:"", scores:{
     "English Studies": [17,18,54], "Mathematics": [18,17,54], "Literature": [17,17,53], "History": [17,17,52],
     "Handwriting": [17,18,53], "Security Education": [17,17,52], "Social Studies": [17,17,52], "Christian Religious Studies": [18,17,53],
     "Civic Education": [17,17,52], "Physical/Health Education": [17,17,52], "Basic Science": [17,17,53], "Basic Technology": [17,17,52],
     "Information Technology": [17,17,52], "Verbal Reasoning": [16,17,52], "Quantitative Reasoning": [17,17,52], "Creative Art": [17,18,53], "Speech": [17,17,52]
   }},
-  "GNP/026": { pin:"2626", name:"Shalom Goodluck", class:"Basic Three", scores:{
+  "GNP/026": { pin:"2626", name:"Shalom Goodluck", class:"Basic Three", position:"", scores:{
     "English Studies": [16,17,51], "Mathematics": [17,16,51], "Literature": [16,16,50], "History": [16,15,49],
     "Handwriting": [16,16,50], "Security Education": [16,16,50], "Social Studies": [16,15,49], "Christian Religious Studies": [17,16,51],
     "Civic Education": [16,16,50], "Physical/Health Education": [16,16,50], "Basic Science": [16,16,50], "Basic Technology": [16,16,50],
     "Information Technology": [16,16,50], "Verbal Reasoning": [15,16,49], "Quantitative Reasoning": [16,16,50], "Creative Art": [16,17,51], "Speech": [16,16,50]
   }},
-  "GNP/027": { pin:"2727", name:"Oghenerukevwe Ubi", class:"Basic Four", scores:{
+  "GNP/027": { pin:"2727", name:"Oghenerukevwe Ubi", class:"Basic Four", position:"", scores:{
     "English Studies": [19,19,58], "Mathematics": [19,18,57], "Literature": [18,19,56], "History": [19,18,56],
     "Handwriting": [19,19,57], "Security Education": [19,19,57], "Social Studies": [19,18,56], "Christian Religious Studies": [19,19,58],
     "Civic Education": [19,19,57], "Physical/Health Education": [19,19,57], "Basic Science": [18,19,56], "Basic Technology": [19,18,56],
     "Information Technology": [19,18,57], "Verbal Reasoning": [18,19,56], "Quantitative Reasoning": [19,18,56], "Creative Art": [19,19,57], "Speech": [19,19,57],
     "Agricultural Science": [19,18,57], "Home Economics": [19,19,57]
   }},
-  "GNP/028": { pin:"2828", name:"Treasure Akoko", class:"Basic Five", scores:{
+  "GNP/028": { pin:"2828", name:"Treasure Akoko", class:"Basic Five", position:"", scores:{
     "English Studies": [18,18,56], "Mathematics": [18,19,56], "Literature": [18,18,55], "History": [18,17,55],
     "Handwriting": [18,18,56], "Security Education": [18,18,55], "Social Studies": [18,17,55], "Christian Religious Studies": [18,18,56],
     "Civic Education": [18,18,55], "Physical/Health Education": [18,18,55], "Basic Science": [18,18,55], "Basic Technology": [18,18,55],
     "Information Technology": [18,18,55], "Verbal Reasoning": [17,18,54], "Quantitative Reasoning": [18,17,54], "Creative Art": [18,18,56], "Speech": [18,18,55],
     "Agricultural Science": [18,18,55], "Home Economics": [18,18,56]
   }},
-  "GNP/029": { pin:"2929", name:"Afoke Abizor", class:"Basic Five", scores:{
+  "GNP/029": { pin:"2929", name:"Afoke Abizor", class:"Basic Five", position:"", scores:{
     "English Studies": [17,17,53], "Mathematics": [17,18,53], "Literature": [17,17,52], "History": [17,16,51],
     "Handwriting": [17,17,52], "Security Education": [17,17,52], "Social Studies": [17,16,51], "Christian Religious Studies": [17,17,52],
     "Civic Education": [17,17,52], "Physical/Health Education": [17,17,52], "Basic Science": [17,17,52], "Basic Technology": [17,17,51],
@@ -349,20 +354,23 @@ function getSortedIds(){
     return pupilsDB[a].name.localeCompare(pupilsDB[b].name);
   });
 }
-function getSavedPosition(id){
+// NEW: Get position from CODE first, then localStorage as backup
+function getPosition(id){
+  let fromCode = pupilsDB[id].position || "";
+  if(fromCode && fromCode.trim() !== "") return fromCode;
   try{
     let all = JSON.parse(localStorage.getItem("golden_positions") || "{}");
-    return all[id] || null;
-  }catch(e){ return null; }
+    return all[id] || "";
+  }catch(e){ return ""; }
+}
+function getSavedPosition(id){
+  return getPosition(id);
 }
 function savePosition(){
+  // Now just shows the code position, since code is the main source
   let pos = document.getElementById("posInput").value.trim();
-  if(!pos){ document.getElementById("saveMsg").textContent="Please type Position first."; return; }
-  let all = {};
-  try{ all = JSON.parse(localStorage.getItem("golden_positions") || "{}"); }catch(e){ all={}; }
-  all[currentPupilId] = pos;
-  localStorage.setItem("golden_positions", JSON.stringify(all));
-  document.getElementById("saveMsg").textContent="✅ Saved!";
+  if(!pos){ document.getElementById("saveMsg").textContent="Position is set inside code. Edit position:\"...\" in code."; return; }
+  document.getElementById("saveMsg").textContent="✅ This position is from code - parents on any phone will see it.";
   document.getElementById("savedPosText").textContent="Saved Position: " + pos;
   document.getElementById("parentPosText").textContent= pos;
 }
@@ -397,7 +405,7 @@ function openAdmin(){
       lastClass = p.class;
     }
     let g = getGrade(avg);
-    let saved = getSavedPosition(id);
+    let saved = getPosition(id);
     let posText = saved ? saved : "Not set";
     html += `<tr><td>${p.name}</td><td>${p.class}</td><td>${id}<br>PIN: ${p.pin}</td><td>${avg.toFixed(1)}%</td><td>${g} - ${getGradeMeaning(g)}<br><small>Pos: ${posText}</small></td><td><button class="viewBtn" onclick="viewFromAdmin('${id}')">View</button></td></tr>`;
   }
@@ -425,14 +433,14 @@ function showResult(id){
   document.getElementById("avatar").textContent=pupil.name[0];
   document.getElementById("rName").textContent=pupil.name;
   document.getElementById("rInfo").textContent=`Class: ${pupil.class} | ID: ${id} | Term: 1st Term | Session: 2026/2027`;
-  let saved = getSavedPosition(id);
+  let saved = getPosition(id);
   if(saved){
     document.getElementById("posInput").value = saved;
     document.getElementById("savedPosText").textContent = "Saved Position: " + saved;
     document.getElementById("parentPosText").textContent = saved;
   } else {
     document.getElementById("posInput").value = "";
-    document.getElementById("savedPosText").textContent = "No position saved yet.";
+    document.getElementById("savedPosText").textContent = "No position saved yet. Edit position:\"...\" in code.";
     document.getElementById("parentPosText").textContent = "Not set yet";
   }
   document.getElementById("saveMsg").textContent="";
